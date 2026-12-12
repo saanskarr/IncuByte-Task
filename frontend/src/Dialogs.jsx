@@ -111,7 +111,7 @@ export function ActionDialog({ action, onClose, change, api, onLogin, onSuccess,
       {action.registered && <p role="status">Account created. Sign in to see the live programme.</p>}
       {auth && <div className="fields">
         <label>Email<input type="email" name="email" autoComplete="email" defaultValue={action.email} required /></label>
-        <label>Password<input type="password" name="password" autoComplete={type === 'register' ? 'new-password' : 'current-password'} required /></label>
+        <label>Password<input type="password" name="password" minLength={type === 'register' ? 8 : 1} maxLength={256} autoComplete={type === 'register' ? 'new-password' : 'current-password'} required /></label>
       </div>}
       {event && <p className="summary"><strong>{event.name}</strong><br />{dateLabel(event.starts_at)}<br />{event.venue}</p>}
       {type === 'book' && <>

@@ -17,6 +17,9 @@ export function eventPath(filters) {
     const trimmed = String(value ?? '').trim()
     if (trimmed) params.set(key, trimmed)
   }
+  if (params.has('date_from') || params.has('date_to')) {
+    params.set('timezone', Intl.DateTimeFormat().resolvedOptions().timeZone)
+  }
   return params.size ? '/events/search?' + params : '/events'
 }
 

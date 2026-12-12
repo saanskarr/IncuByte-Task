@@ -134,3 +134,21 @@ def test_competing_requests_cannot_double_sell_or_double_refund(client, customer
     responses = race(f"/api/bookings/{booking['id']}/cancel")
     assert sorted(r.status_code for r in responses) == [200, 409]
     assert client.get("/api/events", headers=customer).json()[0]["seats_available"] == 2
+
+
+def test_date_filter_matches_local_calendar(client, admin, details):
+    day = (datetime.now(UTC) + timedelta(days=10)).replace(hour=20, minute=0)
+    event = client.post("/api/events", headers=admin, json={**details, "starts_at": day.isoformat()}).json()
+    local_day = (day + timedelta(days=1)).date().isoformat()
+    query = {"date_from": local_day, "date_to": local_day, "timezone": "Asia/Kolkata"}
+    matches = client.get("/api/events/search", params=query, headers=admin).json()
+    assert [item["id"] for item in matches] == [event["id"]]
+
+
+def test_failed_admin_changes_leave_event_intact(client, customer, event, details):
+    url = f"/api/events/{event}"
+    update = {k: v for k, v in details.items() if k != "seats_available"}
+    assert client.put(url, json=update, headers=customer).status_code == 403
+    assert client.delete(url, headers=customer).status_code == 403
+    assert client.post(url + "/add-seats", json={"seats": 25}, headers=customer).status_code == 403
+    assert client.get("/api/events", headers=customer).json()[0]["seats_available"] == 2

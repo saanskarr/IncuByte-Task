@@ -27,3 +27,8 @@ test('empty filters use the list; search keeps zero prices and encodes names', (
   assert.equal(eventPath({ name: '  ' }), '/events')
   assert.equal(eventPath({ name: ' Night & Day ', max_price: '0' }), '/events/search?name=Night+%26+Day&max_price=0')
 })
+
+test('date filters tell the API which local calendar the customer is using', () => {
+  const params = new URL(eventPath({ date_from: '2027-03-01' }), 'http://localhost').searchParams
+  assert.equal(params.get('timezone'), Intl.DateTimeFormat().resolvedOptions().timeZone)
+})

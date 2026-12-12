@@ -227,3 +227,9 @@ __marimo__/
 
 # Streamlit
 .streamlit/secrets.toml
+
+# Local House List data
+backend/data/
+*.sqlite3
+*.sqlite3-wal
+*.sqlite3-shm
