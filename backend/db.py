@@ -23,7 +23,6 @@ def connect(path):
 
 def add_starter_events(db):
     with write(db):
-        # AUTOINCREMENT retains this row even after an organiser deletes every event.
         if db.execute("SELECT 1 FROM sqlite_sequence WHERE name = 'events'").fetchone():
             return
         programme = Path(__file__).resolve().parents[1] / "shared/programme.json"
@@ -52,7 +51,6 @@ def connection(request: Request):
 
 @contextmanager
 def write(db):
-    # Acquire the writer lock before reading availability or cancellation state.
     with db:
         db.execute("BEGIN IMMEDIATE")
         yield
