@@ -1,0 +1,136 @@
+from concurrent.futures import ThreadPoolExecutor
+from datetime import UTC, datetime, timedelta
+from threading import Barrier
+
+import pytest
+from fastapi.testclient import TestClient
+
+from backend.main import create_app
+from backend.manage import promote
+
+
+@pytest.fixture
+def db_path(tmp_path):
+    return tmp_path / "tickets.sqlite3"
+
+
+@pytest.fixture
+def client(db_path):
+    with TestClient(create_app(db_path)) as api:
+        yield api
+
+
+def account(client, email):
+    credentials = {"email": email, "password": "local-test-password"}
+    assert client.post("/api/auth/register", json=credentials).status_code == 201
+    session = client.post("/api/auth/login", json=credentials).json()
+    assert session["user"]["role"] == "user"
+    return {"Authorization": "Bearer " + session["access_token"]}
+
+
+@pytest.fixture
+def customer(client):
+    return account(client, "customer@example.com")
+
+
+@pytest.fixture
+def admin(client, db_path):
+    headers = account(client, "organiser@example.com")
+    promote(db_path, "organiser@example.com")
+    return headers
+
+
+@pytest.fixture
+def details():
+    return dict(event_code="LIVE", name="Late Set", venue="Studio", category="Concert",
+                starts_at=(datetime.now(UTC) + timedelta(days=5)).isoformat(),
+                ticket_price=12.35, seats_available=2)
+
+
+@pytest.fixture
+def event(client, admin, details):
+    result = client.post("/api/events", headers=admin, json=details)
+    assert result.status_code == 201, result.text
+    return result.json()["id"]
+
+
+def test_access_and_registration(client, customer, details):
+    assert client.get("/api/events").status_code == 401
+    assert client.get("/api/events", headers={"Authorization": "Bearer expired"}).status_code == 401
+    assert client.post("/api/events", headers=customer, json=details).status_code == 403
+    credentials = {"email": "CUSTOMER@example.com", "password": "another-password"}
+    assert client.post("/api/auth/register", json=credentials).status_code == 409
+    assert client.post("/api/auth/login", json=credentials).status_code == 401
+    assert client.post("/api/auth/register", json={**credentials, "role": "admin"}).status_code == 422
+
+
+def test_booking_price_ownership_cancellation_and_persistence(client, db_path, event, details, admin, customer):
+    url = f"/api/events/{event}"
+    booked = client.post(url + "/book", headers=customer, json={"tickets": 2})
+    assert booked.status_code == 201
+    reservation = booked.json()
+    assert reservation["total_price"] == 24.70
+    assert reservation["booked_at"] and reservation["event"]["seats_available"] == 0
+    assert client.post(url + "/book", headers=customer, json={"tickets": 1}).status_code == 409
+    update = {k: v for k, v in details.items() if k != "seats_available"}
+    assert client.put(url, headers=admin, json={**update, "ticket_price": 90}).is_success
+    assert client.delete(url, headers=admin).status_code == 409
+    cancellation = f"/api/bookings/{reservation['id']}/cancel"
+    assert client.get("/api/bookings/me", headers=admin).json() == []
+    assert client.post(cancellation, headers=admin).status_code == 404
+    with TestClient(create_app(db_path)) as reopened:
+        saved, = reopened.get("/api/bookings/me", headers=customer).json()
+        assert saved["status"] == "confirmed" and saved["total_price"] == 24.70
+        assert reopened.post(cancellation, headers=customer).json()["status"] == "cancelled"
+        assert reopened.post(cancellation, headers=customer).status_code == 409
+        assert reopened.get("/api/events", headers=customer).json()[0]["seats_available"] == 2
+
+
+@pytest.mark.parametrize("count", [0, -1, 1.2, True, "2", 3])
+def test_invalid_quantities_leave_inventory_intact(client, event, customer, count):
+    response = client.post(f"/api/events/{event}/book", headers=customer, json={"tickets": count})
+    assert response.status_code in (409, 422)
+    assert client.get("/api/events", headers=customer).json()[0]["seats_available"] == 2
+    assert client.get("/api/bookings/me", headers=customer).json() == []
+
+
+def test_started_event_cannot_be_booked_or_cancelled(client, admin, customer, event, details):
+    url = f"/api/events/{event}"
+    reservation = client.post(url + "/book", headers=customer, json={"tickets": 1}).json()
+    update = {k: v for k, v in details.items() if k != "seats_available"}
+    update["starts_at"] = (datetime.now(UTC) - timedelta(seconds=1)).isoformat()
+    assert client.put(url, headers=admin, json=update).is_success
+    assert client.get("/api/events", headers=customer).json() == []
+    assert client.post(url + "/book", headers=customer, json={"tickets": 1}).status_code == 409
+    assert client.post(f"/api/bookings/{reservation['id']}/cancel", headers=customer).status_code == 409
+
+
+def test_event_admin_and_search(client, admin, event, details):
+    assert client.post("/api/events", headers=admin, json=details).status_code == 409
+    second = client.post("/api/events", headers=admin, json={**details, "event_code": "OTHER", "ticket_price": 0}).json()["id"]
+    update = {k: v for k, v in details.items() if k != "seats_available"}
+    assert client.put(f"/api/events/{second}", headers=admin, json=update).status_code == 409
+    assert client.post(f"/api/events/{event}/add-seats", headers=admin, json={"seats": 4}).json()["seats_available"] == 6
+    assert client.delete(f"/api/events/{second}", headers=admin).status_code == 204
+    day = details["starts_at"][:10]
+    query = dict(name="late", venue="STUDIO", category="concert", min_price="12.35", max_price="12.35", date_from=day, date_to=day)
+    assert [r["id"] for r in client.get("/api/events/search", headers=admin, params=query).json()] == [event]
+    for key, value in (("name", "unlisted"), ("max_price", "0"), ("date_to", "2000-01-01")):
+        assert client.get("/api/events/search", headers=admin, params={key: value}).json() == []
+
+
+def test_competing_requests_cannot_double_sell_or_double_refund(client, customer, event):
+    def race(path, body=None):
+        barrier = Barrier(2)
+        def post():
+            barrier.wait(timeout=10)
+            return client.post(path, headers=customer, json=body)
+        with ThreadPoolExecutor(max_workers=2) as pool:
+            return list(pool.map(lambda _: post(), range(2)))
+
+    responses = race(f"/api/events/{event}/book", {"tickets": 2})
+    assert sorted(r.status_code for r in responses) == [201, 409]
+    booking, = client.get("/api/bookings/me", headers=customer).json()
+    responses = race(f"/api/bookings/{booking['id']}/cancel")
+    assert sorted(r.status_code for r in responses) == [200, 409]
+    assert client.get("/api/events", headers=customer).json()[0]["seats_available"] == 2
