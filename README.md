@@ -83,6 +83,6 @@ Codex helped me get a working interface early. Testing it myself showed me why t
 
 ## Chat history
 
-In the [selected prompts](prompts/selected-prompts.md), Codex wrote the second and seventh entries to verify the finished application. The other five are the contributor’s original messages.
+The [selected prompts](prompts/selected-prompts.md) cover sign-in, event management and post-implementation booking checks.
 
 The artwork brief is a project artifact. The complete original assessment chat export or share link still belongs in [prompts/](prompts/) before submission. Add any subsequent assessment sessions there as well.
