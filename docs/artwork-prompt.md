@@ -1,0 +1,5 @@
+# Event card artwork prompt
+
+The contributor chose “Image-led event cards.” Codex wrote the following prompt and sent it to ImageGen for the three preview images.
+
+> A photographic contact sheet for a fictional Indian arts programme. Landscape page, exactly THREE equal-width vertical photographs side by side touching with precise boundaries at x=1/3 and 2/3, no margins, no captions or lettering. I will crop each panel for an event card. FIRST photo: intimate live jazz night, a South Asian saxophonist in silhouette under vermilion red stage lights, energetic grain, saxophone near middle in focus. SECOND photo: architectural design conference in Chandigarh, sculptural angular concrete stairs and shadows in warm buttery ochre daylight, dramatic perspective. THIRD photo: one contemporary theatre performer in profile reaching into a beam of blue light on a deep teal stage, tactile grain. Each panel has its own striking composition, subjects near vertical middle for a horizontal crop, editorial analogue film photography, rich deep shadows, no logos. Three images in one contact sheet.
