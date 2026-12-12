@@ -8,7 +8,7 @@ import { fileURLToPath } from 'node:url'
 import { chromium } from 'playwright-core'
 
 const root = fileURLToPath(new URL('../../', import.meta.url))
-const scratch = await mkdtemp(join(tmpdir(), 'house-list-e2e-'))
+const scratch = await mkdtemp(join(tmpdir(), 'incubyte-e2e-'))
 const env = { ...process.env, HOUSE_LIST_DB: join(scratch, 'live.sqlite3') }
 const python = process.env.PYTHON || 'python3'
 const errors = []

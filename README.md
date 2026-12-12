@@ -1,8 +1,8 @@
-# House List
+# incubyte
 
-House List is an event ticket booking app built with React, FastAPI and file-backed SQLite. Visitors can browse a sample programme. Signed-in users can search live events, reserve tickets and cancel upcoming bookings. Organisers can create and edit events, add inventory and remove events with no booking history.
+incubyte is an event ticket booking app built with React, FastAPI and file-backed SQLite. Visitors can browse a sample programme. Signed-in users can search live events, reserve tickets and cancel upcoming bookings. Organisers can create and edit events, add inventory and remove events with no booking history.
 
-![House List sample programme on desktop](docs/programme.png)
+![incubyte sample programme on desktop](docs/programme.png)
 
 [Mobile preview](docs/mobile.png) · [Test report](docs/test-report.md)
 
@@ -19,7 +19,7 @@ npm --prefix frontend run build
 python -m uvicorn backend.main:app --host 127.0.0.1 --port 8000
 ```
 
-Open [House List](http://127.0.0.1:8000) or the [interactive API docs](http://127.0.0.1:8000/docs). FastAPI serves the built frontend and API on the same origin. The first start creates `backend/data/tickets.sqlite3`. Set `HOUSE_LIST_DB` to choose another file and use that same setting for the admin command. SQLite files and credentials stay out of Git.
+Open [incubyte](http://127.0.0.1:8000) or the [interactive API docs](http://127.0.0.1:8000/docs). FastAPI serves the built frontend and API on the same origin. The first start creates `backend/data/tickets.sqlite3`. Set `HOUSE_LIST_DB` to choose another file and use that same setting for the admin command. SQLite files and credentials stay out of Git.
 
 ### Create the first event
 

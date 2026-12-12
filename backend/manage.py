@@ -12,7 +12,7 @@ def promote(path, email):
 
 
 if __name__ == "__main__":
-    parser = argparse.ArgumentParser(description="Grant an existing House List account admin access.")
+    parser = argparse.ArgumentParser(description="Grant an existing incubyte account admin access.")
     parser.add_argument("email")
     args = parser.parse_args()
     path = database_path()

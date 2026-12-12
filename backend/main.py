@@ -14,7 +14,7 @@ def create_app(path=None, *, starter_events=True):
         initialize(app.state.db_path, starter_events=starter_events)
         yield
 
-    app = FastAPI(title="House List", lifespan=lifespan)
+    app = FastAPI(title="incubyte", lifespan=lifespan)
     app.state.db_path = Path(path) if path is not None else database_path()
     app.include_router(auth.router)
     app.include_router(events.router)

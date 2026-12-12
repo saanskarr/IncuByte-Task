@@ -86,7 +86,7 @@ function App() {
   const rows = token ? active?.rows : previewEvents.filter(event => previewMatches(event, filters))
   return <>
     <header><div className="shell bar">
-      <a className="brand" href="#programme" onClick={() => navigate('programme')}><span className="mark" aria-hidden="true">H</span>House List</a>
+      <a className="brand" href="#programme" onClick={() => navigate('programme')}><span className="mark" aria-hidden="true">i</span>incubyte</a>
       <nav aria-label="Main navigation"><button aria-current={!bookings ? 'page' : undefined} onClick={() => navigate('programme')}>Programme</button>
         {session && <button aria-current={bookings ? 'page' : undefined} onClick={() => navigate('bookings')}>My bookings</button>}
         <button className="outline" onClick={() => session ? logout('Signed out.') : open({ type: 'login' })}>{session ? 'Sign out' : 'Sign in'}</button>
