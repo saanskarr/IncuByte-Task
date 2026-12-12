@@ -75,11 +75,11 @@ The separate fixture-based browser suite covers responsive layout and additional
 
 ## My AI Usage
 
-The contributor chose FastAPI and image-led event cards. They initially scoped AI assistance to the frontend, then requested the backend implementation, a persistent database, full booking tests and publication to their GitHub repository.
+I chose FastAPI for the backend and image-led event cards for the programme. I first asked Codex to build the React frontend. Once I could try the screens, I asked it to design and implement the booking API, store the data in SQLite, and connect the frontend to it. Codex also wrote the automated tests and setup instructions. I used ImageGen through Codex for the event artwork. [Artwork brief](docs/artwork-prompt.md)
 
-Codex implemented the frontend, API and tests and wrote the setup instructions. It used ImageGen to create the event photographs from the [artwork brief](docs/artwork-prompt.md). AI-assisted implementation commits credit Codex.
+I reviewed the generated code and tested the app as both a customer and an organiser. In one test, I submitted an event and couldn't find it in the programme. I reported what I saw, and we found that the saved start time had already passed. Codex updated the form to flag past dates and added an admin view where I could find the saved event and correct its date.
 
-The early fixture tests let the screens take shape before the service existed. The later live browser test verified the same workflow with database writes and a server restart. Separate concurrent API tests checked competing bookings and duplicate cancellations, which a single browser journey would miss.
+Codex helped me get a working interface early. Testing it myself showed me why the database write and the user's next screen both matter. I also asked for a full booking check. The browser test booked the last two seats, restarted FastAPI, found the reservation again, and cancelled it. That gave me a repeatable way to check that the seat count stayed correct across a restart.
 
 ## Chat history
 
