@@ -82,6 +82,6 @@ The early fixture tests let the screens take shape before the service existed. T
 
 ## Chat history
 
-Codex also wrote [custom review prompts](docs/custom-prompts.md) after implementation for checking seat inventory, mobile event cards and historical ticket prices.
+Codex also wrote [custom review prompts](prompts/custom-prompts.md) after implementation for checking seat inventory, mobile event cards and historical ticket prices.
 
 The artwork brief is a project artifact. The complete original assessment chat export or share link still belongs in [prompts/](prompts/) before submission. Add any subsequent assessment sessions there as well.
