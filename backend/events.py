@@ -1,5 +1,5 @@
 import sqlite3
-from datetime import date, datetime, time, timedelta
+from datetime import UTC, date, datetime, time, timedelta
 from decimal import Decimal
 from typing import Annotated
 from zoneinfo import ZoneInfo, ZoneInfoNotFoundError
@@ -57,6 +57,12 @@ def upcoming(db: Database, user: User):
     return [event_json(row) for row in rows]
 
 
+@router.get("/past")
+def past_events(db: Database, admin: Admin):
+    rows = db.execute("SELECT * FROM events WHERE starts_at <= ? ORDER BY starts_at DESC, id", (timestamp(),))
+    return [event_json(row) for row in rows]
+
+
 @router.get("/search")
 def search(db: Database, user: User, name: str = "", venue: str = "", category: str = "",
            date_from: date | None = None, date_to: date | None = None, timezone: str = "UTC",
@@ -92,6 +98,8 @@ def search(db: Database, user: User, name: str = "", venue: str = "", category: 
 @router.post("", status_code=201)
 def create(data: NewEvent, db: Database, admin: Admin):
     with write(db):
+        if data.starts_at <= datetime.now(UTC):
+            raise HTTPException(422, "Choose a future date and time for the new event.")
         try:
             result = db.execute("""
                 INSERT INTO events(name,event_code,category,venue,price_paise,starts_at,seats_available)

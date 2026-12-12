@@ -55,6 +55,10 @@ export function ActionDialog({ action, onClose, change, api, onLogin, onSuccess,
     e.preventDefault()
     if (busy || invalid) return
     const data = Object.fromEntries(new FormData(e.currentTarget))
+    if (type === 'create' && new Date(data.starts_at).getTime() <= Date.now()) {
+      setError('Choose a future date and time for the new event.')
+      return
+    }
     setBusy(true)
     setError('')
     try {
@@ -97,8 +101,8 @@ export function ActionDialog({ action, onClose, change, api, onLogin, onSuccess,
           if (type === 'create') body.seats_available = Number(data.seats_available)
           message = 'Event saved.'
       }
-      await api(path, { method, body })
-      onSuccess(message)
+      const saved = await api(path, { method, body })
+      onSuccess(message, saved)
     } catch (err) {
       setError(err.message)
     } finally {

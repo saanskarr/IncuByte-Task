@@ -28,7 +28,8 @@ function App() {
   const token = session?.access_token
   const admin = session?.user.role === 'admin'
   const bookings = page === 'bookings'
-  const path = bookings ? '/bookings/me' : eventPath(filters)
+  const past = admin && page === 'past'
+  const path = bookings ? '/bookings/me' : past ? '/events/past' : eventPath(filters)
   const requestKey = [path, revision, token].join('|')
 
   useEffect(() => {
@@ -97,14 +98,17 @@ function App() {
         {admin && !bookings && <button className="primary" onClick={() => open({ type: 'create' })}>Add event</button>}</div>
       </section>
       {notice && <p role="status" className="notice">{notice}</p>}
-      {!bookings && <SearchForm key={token || 'preview'} onSearch={setFilters} />}
+      {!bookings && !past && <SearchForm key={token || 'preview'} onSearch={setFilters} />}
       <section aria-label={bookings ? 'Booking list' : 'Event list'} aria-busy={Boolean(token && !active)}>
-        <div className="list-head"><h2>{bookings ? 'Reservations' : session ? 'Upcoming events' : 'Sample events'}</h2>
+        <div className="list-head"><h2>{bookings ? 'Reservations' : past ? 'Past events' : session ? 'Upcoming events' : 'Sample events'}</h2>
+          {admin && !bookings && <button className="link" onClick={() => navigate(past ? 'programme' : 'past')}>
+            {past ? 'Show upcoming events' : 'Show past events'}
+          </button>}
           {rows && <span>{rows.length} {bookings ? (rows.length === 1 ? 'booking' : 'bookings') : (rows.length === 1 ? 'event' : 'events')}</span>}
         </div>
         {token && !active && <p role="status">Loading…</p>}
         {active?.error && <div role="alert" className="empty">{active.error} <button className="link" onClick={() => reload(n => n + 1)}>Try again</button></div>}
-        {rows?.length === 0 && <p className="empty">{bookings ? 'Your booked tickets will appear here.' : 'No events match this search.'}</p>}
+        {rows?.length === 0 && <p className="empty">{bookings ? 'Your booked tickets will appear here.' : past ? 'No past events.' : 'No events match this search.'}</p>}
         <div className={bookings ? 'bookings' : 'cards'}>
           {rows?.map(item => bookings ? <BookingRow key={item.id} booking={item} now={now} open={open} /> :
             <EventCard key={item.id} event={item} now={now} signedIn={Boolean(token)} admin={admin} open={open} />)}
@@ -112,7 +116,14 @@ function App() {
       </section>
     </main>
     {action && <ActionDialog key={action.type} action={action} now={now} api={api} onClose={() => open(null)} change={open} onLogin={login}
-      onSuccess={message => { open(null); setNotice(message); reload(n => n + 1) }} />}
+      onSuccess={(message, saved) => {
+        if (action.type === 'create' || (past && action.type === 'edit' && Date.parse(saved?.starts_at) > Date.now())) {
+          navigate('programme')
+        }
+        open(null)
+        setNotice(message)
+        reload(n => n + 1)
+      }} />}
   </>
 }
 createRoot(document.getElementById('root')).render(<App />)

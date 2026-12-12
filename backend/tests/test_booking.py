@@ -178,3 +178,17 @@ def test_removing_all_events_keeps_programme_empty_on_restart(db_path):
             assert api.delete(f"/api/events/{event['id']}", headers=user).status_code == 204
     with TestClient(create_app(db_path)) as reopened:
         assert reopened.get("/api/events", headers=user).json() == []
+
+
+def test_create_requires_future_date_and_admin_can_reschedule_old_record(client, admin, customer, details, event):
+    past = (datetime.now(UTC) - timedelta(days=1)).isoformat()
+    result = client.post("/api/events", headers=admin, json={**details, "event_code": "PAST", "starts_at": past})
+    assert result.status_code == 422
+    editable = {key: value for key, value in details.items() if key != "seats_available"}
+    url = f"/api/events/{event}"
+    assert client.put(url, headers=admin, json={**editable, "starts_at": past}).is_success
+    assert client.get("/api/events/past", headers=customer).status_code == 403
+    assert [row["id"] for row in client.get("/api/events/past", headers=admin).json()] == [event]
+    assert client.put(url, headers=admin, json=editable).is_success
+    assert client.get("/api/events/past", headers=admin).json() == []
+    assert [row["id"] for row in client.get("/api/events", headers=customer).json()] == [event]

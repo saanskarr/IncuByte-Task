@@ -78,8 +78,24 @@ try {
   for (const [label, value] of Object.entries(fields)) {
     await dialog.getByLabel(label, { exact: true }).fill(value)
   }
+  const dateField = dialog.getByLabel('Local date and time')
+  const oldDate = '2020-01-01T19:30'
+  await dateField.fill(oldDate)
   await dialog.getByRole('button', { name: 'Add event' }).click()
-  await page.getByRole('heading', { name: 'Studio Sessions' }).waitFor()
+  await dialog.getByText('Choose a future date and time for the new event.').waitFor()
+  await dateField.fill(localTime)
+  await dialog.getByRole('button', { name: 'Add event' }).click()
+  const studioCard = page.getByRole('article').filter({ hasText: 'Studio Sessions' })
+  await studioCard.getByRole('button', { name: 'Edit event' }).click()
+  await dateField.fill(oldDate)
+  await dialog.getByRole('button', { name: 'Edit event' }).click()
+  await studioCard.waitFor({ state: 'hidden' })
+  await button('Show past events').click()
+  await studioCard.getByRole('button', { name: 'Edit event' }).click()
+  await dateField.fill(localTime)
+  await dialog.getByRole('button', { name: 'Edit event' }).click()
+  await page.getByRole('heading', { name: 'Upcoming events' }).waitFor()
+  await studioCard.waitFor()
   await button('Sign out').click()
 
   await register('customer@example.com')

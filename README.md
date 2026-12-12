@@ -45,6 +45,7 @@ Passwords use Argon2id. The server issues random bearer tokens with a 24-hour ex
 | POST /api/auth/register | JSON with email and password. A successful response opens the sign-in form. |
 | POST /api/auth/login | JSON with email and password. Returns a JSON object with access_token and user.role. The admin role is named admin. |
 | GET /api/events | Returns an array of upcoming event objects. |
+| GET /api/events/past | Admin-only list of events that have already started. Use **Programme → Show past events → Edit event** to correct a saved start time. |
 | GET /api/events/search | Same response. Optional parameters are name, venue, category, date_from, date_to, min_price and max_price. Dates use YYYY-MM-DD and an optional IANA timezone (UTC by default). |
 | POST /api/events | Sends event_code, name, venue, category, starts_at, ticket_price and seats_available. |
 | PUT /api/events/{id} | Sends the editable event fields. Seat changes use the dedicated add-seats action. |
