@@ -8,10 +8,10 @@ from . import auth, bookings, events
 from .db import database_path, initialize
 
 
-def create_app(path=None):
+def create_app(path=None, *, starter_events=True):
     @asynccontextmanager
     async def lifespan(app):
-        initialize(app.state.db_path)
+        initialize(app.state.db_path, starter_events=starter_events)
         yield
 
     app = FastAPI(title="House List", lifespan=lifespan)

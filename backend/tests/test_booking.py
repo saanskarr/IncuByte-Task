@@ -16,7 +16,7 @@ def db_path(tmp_path):
 
 @pytest.fixture
 def client(db_path):
-    with TestClient(create_app(db_path)) as api:
+    with TestClient(create_app(db_path, starter_events=False)) as api:
         yield api
 
 
@@ -152,3 +152,29 @@ def test_failed_admin_changes_leave_event_intact(client, customer, event, detail
     assert client.delete(url, headers=customer).status_code == 403
     assert client.post(url + "/add-seats", json={"seats": 25}, headers=customer).status_code == 403
     assert client.get("/api/events", headers=customer).json()[0]["seats_available"] == 2
+
+
+def test_first_sign_in_has_bookable_events_and_restarts_keep_inventory(db_path):
+    with TestClient(create_app(db_path)) as api:
+        user = account(api, "first-customer@example.com")
+        events = api.get("/api/events", headers=user).json()
+        assert len(events) == 3
+        jazz = next(event for event in events if event["name"] == "After Hours Jazz Club")
+        assert api.post(f"/api/events/{jazz['id']}/book", headers=user, json={"tickets": 1}).status_code == 201
+
+    with TestClient(create_app(db_path)) as reopened:
+        events = reopened.get("/api/events", headers=user).json()
+        assert len(events) == 3
+        assert next(event for event in events if event["id"] == jazz["id"])["seats_available"] == jazz["seats_available"] - 1
+
+
+def test_removing_all_events_keeps_programme_empty_on_restart(db_path):
+    with TestClient(create_app(db_path)) as api:
+        user = account(api, "organiser@example.com")
+        promote(db_path, "organiser@example.com")
+        events = api.get("/api/events", headers=user).json()
+        assert events
+        for event in events:
+            assert api.delete(f"/api/events/{event['id']}", headers=user).status_code == 204
+    with TestClient(create_app(db_path)) as reopened:
+        assert reopened.get("/api/events", headers=user).json() == []

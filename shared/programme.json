@@ -1,0 +1,29 @@
+[
+  {
+    "event_code": "HOUSE-JAZZ",
+    "name": "After Hours Jazz Club",
+    "venue": "The Piano Man, Delhi",
+    "category": "Concert",
+    "ticket_price": 850,
+    "seats_available": 18,
+    "days_ahead": 4
+  },
+  {
+    "event_code": "HOUSE-DESIGN",
+    "name": "Form & Function",
+    "venue": "Capitol Complex, Chandigarh",
+    "category": "Conference",
+    "ticket_price": 450,
+    "seats_available": 42,
+    "days_ahead": 7
+  },
+  {
+    "event_code": "HOUSE-STAGE",
+    "name": "Bodies in Motion",
+    "venue": "Prithvi Theatre, Mumbai",
+    "category": "Theatre",
+    "ticket_price": 650,
+    "seats_available": 0,
+    "days_ahead": 9
+  }
+]

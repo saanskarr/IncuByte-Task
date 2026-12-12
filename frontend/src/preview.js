@@ -1,3 +1,5 @@
+import programme from '../../shared/programme.json'
+
 function eveningIn(days) {
   const date = new Date()
   date.setDate(date.getDate() + days)
@@ -5,11 +7,11 @@ function eveningIn(days) {
   return date.toISOString()
 }
 
-export const previewEvents = [
-  { id: 'sample-jazz', name: 'After Hours Jazz Club', venue: 'The Piano Man, Delhi', category: 'Concert', ticket_price: 850, seats_available: 18, starts_at: eveningIn(4) },
-  { id: 'sample-design', name: 'Form & Function', venue: 'Capitol Complex, Chandigarh', category: 'Conference', ticket_price: 450, seats_available: 42, starts_at: eveningIn(7) },
-  { id: 'sample-stage', name: 'Bodies in Motion', venue: 'Prithvi Theatre, Mumbai', category: 'Theatre', ticket_price: 650, seats_available: 0, starts_at: eveningIn(9) }
-]
+export const previewEvents = programme.map(({ days_ahead, ...event }) => ({
+  ...event,
+  id: event.event_code,
+  starts_at: eveningIn(days_ahead)
+}))
 
 export function previewMatches(event, filters) {
   const textFields = ['name', 'venue', 'category']

@@ -27,7 +27,7 @@ Open [House List](http://127.0.0.1:8000) or the [interactive API docs](http://12
    ```sh
    python -m backend.manage your-email@example.com
    ```
-2. Sign in as the organiser, choose **Add event**, and enter the venue, time, price and available seats. The live programme starts empty.
+2. Sign in as the organiser, choose **Add event**, and enter the venue, time, price and available seats. A database that has never held events starts with the three sample listings. Two accept bookings immediately. Their dates and seat counts are stored in SQLite.
 3. Sign out and register a separate customer account. Sign in, book tickets, then open **My bookings** to see the reservation or cancel it before the event starts.
 
 For frontend development, keep FastAPI running and run `npm --prefix frontend run dev` in a second terminal. Vite forwards `/api` to FastAPI on port 8000. To change the development API address, set `API_ORIGIN` in `frontend/.env.local` and restart Vite.
