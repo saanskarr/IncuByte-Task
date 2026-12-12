@@ -8,7 +8,8 @@
     "build": "vite build",
     "preview": "vite preview",
     "test": "node --test",
-    "test:ui": "node checks/browser.mjs"
+    "test:ui": "node checks/browser.mjs",
+    "test:live": "npm run build && node checks/live-booking.mjs"
   },
   "dependencies": {
     "react": "^19.2.0",

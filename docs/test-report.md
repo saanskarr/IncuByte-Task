@@ -1,13 +1,14 @@
-# Frontend test report
+# Booking test report
 
-Verified locally on 13 December 2026 with Node.js 24.22.3 and headless Google Chrome.
+Verified locally on 13 December 2026 with Python 3.12.2, SQLite 3.46.0, Node.js 24.22.3 and headless Google Chrome.
 
 | Check | Result |
 | --- | --- |
-| Unit tests | 5 passed. Covers the last available seat, invalid quantities, sold-out and started events, cancellation eligibility, and encoded search filters including zero prices. |
-| Desktop and mobile preview | Passed. Three images loaded, the sold-out action was disabled, name search filtered the list, and the 390 px viewport had no horizontal overflow. |
-| Account and booking flow | Passed with intercepted API responses. Registration led to sign-in, protected calls included a bearer token, and two tickets at ₹850 displayed ₹1,700. The cancellation action disappeared after cancellation. |
-| Admin flow | Passed with intercepted API responses. Admin controls added seats, edited and deleted an event, and submitted a new event with numeric prices and seat counts. The regular-user view omitted admin actions. |
-| Production build | Passed with Vite. |
+| Backend API | 13 passed. Covers registration, authentication, admin permissions, unique event codes, search and local date boundaries, historical prices, capacity, cancellation ownership, past events and database persistence. |
+| Concurrent writes | Included in the backend suite. Two requests competed for two remaining seats. One succeeded and the other received HTTP 409. Two cancellations then competed for that booking. Inventory was restored once. |
+| Frontend unit tests | 6 passed. Covers ticket quantities, the event-start cutoff, cancellation controls, encoded filters, zero prices and browser time zones. |
+| Live browser booking | Passed against FastAPI and a temporary on-disk SQLite database. An organiser created a two-seat event at ₹125.50 per ticket. A customer registered, signed in, searched, booked both seats and saw the event sell out. After a server restart the reservation still showed two tickets and ₹251. Cancellation changed its status and restored both seats. |
+| Browser UI regression | Passed against API fixtures. Covered desktop and mobile preview, filtering, registration, booking, cancellation and admin controls for adding seats, editing, deleting and creating events. |
+| Production frontend build | Passed with Vite. The live browser loaded the built assets directly from FastAPI. |
 
-Run instructions are in the [README](../README.md#frontend-checks). Backend tests and live end-to-end integration remain pending.
+[Reproduce these checks](../README.md#run-the-tests)

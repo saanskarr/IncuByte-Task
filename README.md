@@ -1,37 +1,51 @@
 # House List
 
-House List is a React ticket-booking frontend for a FastAPI service. Visitors can explore three illustrative listings before signing in. Signed-in users can search the live programme, book tickets and cancel eligible reservations. Admin users can create, edit and delete events and add seats.
-
-**Project status:** The frontend is implemented. The FastAPI service, persistent database, server-side authorization and backend TDD are outstanding. The browser tests use API fixtures. This repository is a frontend milestone.
+House List is an event ticket booking app built with React, FastAPI and file-backed SQLite. Visitors can browse a sample programme. Signed-in users can search live events, reserve tickets and cancel upcoming bookings. Organisers can create and edit events, add inventory and remove events with no booking history.
 
 ![House List sample programme on desktop](docs/programme.png)
 
-[Mobile preview](docs/mobile.png) · [Frontend test report](docs/test-report.md)
+[Mobile preview](docs/mobile.png) · [Test report](docs/test-report.md)
 
 ## Run locally
 
-Use Node.js 22.12+ and npm. From the repository root:
+Use Python 3.11+ and Node.js 22.12+ with npm. From the repository root on macOS or Linux:
 
 ```sh
-cd frontend
-npm ci
-npm run dev
+python3 -m venv .venv
+source .venv/bin/activate
+python -m pip install -r backend/requirements-dev.txt
+npm --prefix frontend ci
+npm --prefix frontend run build
+python -m uvicorn backend.main:app --host 127.0.0.1 --port 8000
 ```
 
-Open the URL Vite prints. The sample programme and its filters work immediately. Sign-in, registration, live listings, bookings and admin actions require a running backend. The frontend uses React, Vite, HTML, CSS and Tailwind's stylesheet, reset and utility classes.
+Open [House List](http://127.0.0.1:8000) or the [interactive API docs](http://127.0.0.1:8000/docs). FastAPI serves the built frontend and API on the same origin. The first start creates `backend/data/tickets.sqlite3`. Set `HOUSE_LIST_DB` to choose another file and use that same setting for the admin command. SQLite files and credentials stay out of Git.
 
-Vite proxies requests beginning with `/api` to `http://127.0.0.1:8000`. To use a different development server, set `API_ORIGIN` in `frontend/.env.local` and restart Vite. Run `npm run build` to generate `frontend/dist`. A production host needs to serve that directory and route `/api` to FastAPI.
+### Create the first event
 
-## Frontend's expected API contract
+1. Register an organiser account in the app. In another terminal, activate the virtual environment and grant that registered email admin access from the project root:
+   ```sh
+   python -m backend.manage your-email@example.com
+   ```
+2. Sign in as the organiser, choose **Add event**, and enter the venue, time, price and available seats. The live programme starts empty.
+3. Sign out and register a separate customer account. Sign in, book tickets, then open **My bookings** to see the reservation or cancel it before the event starts.
 
-The assessment specifies routes. The request and response field names below are integration choices made for this client. The server implementation must validate inputs, permissions, capacity and cancellation rules independently.
+For frontend development, keep FastAPI running and run `npm --prefix frontend run dev` in a second terminal. Vite forwards `/api` to FastAPI on port 8000. To change the development API address, set `API_ORIGIN` in `frontend/.env.local` and restart Vite.
+
+## Booking and storage rules
+
+SQLite stores prices in paise and records the total at purchase. Each booking or cancellation takes a SQLite write lock before checking the event and changing inventory. The booking record and seat count commit together. Two customers competing for the last seats can produce only one successful reservation. The same booking can return its seats once.
+
+Passwords use Argon2id. The server issues random bearer tokens with a 24-hour expiry and stores their hashes. Roles and booking ownership are checked on the server for every protected action. Event codes are unique without regard to case. Events with booking history stay in the database so customers retain their records.
+
+## API contract
 
 | Method and route | Request or response used by the frontend |
 | --- | --- |
 | POST /api/auth/register | JSON with email and password. A successful response opens the sign-in form. |
 | POST /api/auth/login | JSON with email and password. Returns a JSON object with access_token and user.role. The admin role is named admin. |
 | GET /api/events | Returns an array of upcoming event objects. |
-| GET /api/events/search | Same response. Optional parameters are name, venue, category, date_from, date_to, min_price and max_price. Dates use YYYY-MM-DD. |
+| GET /api/events/search | Same response. Optional parameters are name, venue, category, date_from, date_to, min_price and max_price. Dates use YYYY-MM-DD and an optional IANA timezone (UTC by default). |
 | POST /api/events | Sends event_code, name, venue, category, starts_at, ticket_price and seats_available. |
 | PUT /api/events/{id} | Sends the editable event fields. Seat changes use the dedicated add-seats action. |
 | DELETE /api/events/{id} | Accepts a successful JSON response or HTTP 204. |
@@ -40,27 +54,31 @@ The assessment specifies routes. The request and response field names below are 
 | GET /api/bookings/me | Returns an array of booking objects with an embedded event. |
 | POST /api/bookings/{id}/cancel | Sends an empty request body. |
 
-An event includes id, event_code, name, venue, category, starts_at, ticket_price and seats_available. The optional image_url overrides the category artwork. A booking includes id, event, tickets, total_price and status. The client understands confirmed and cancelled. It displays timestamps in the viewer's local time and prices in Indian rupees. Return timestamps with an explicit timezone offset and prices in major currency units. Return the original total price stored on each booking.
+An event response includes id, event_code, name, venue, category, starts_at, ticket_price and seats_available. The optional image_url overrides the category artwork. A booking includes id, event, tickets, total_price, booked_at and status. The client understands confirmed and cancelled. It displays timestamps in the viewer's local time and prices in Indian rupees. Return timestamps with an explicit timezone offset and prices in major currency units. Return the original total price stored on each booking.
 
 Protected requests carry an Authorization bearer token. The client keeps its session in the current tab's session storage and clears it on sign-out or a protected endpoint's 401. Business errors can use a FastAPI detail string or validation-error array. Successful operations accept JSON or HTTP 204.
 
-## Frontend checks
+## Run the tests
+
+From the project root, activate the Python environment, install the development requirements and run:
 
 ```sh
-cd frontend
-npm test
-npm run build
+python -m pytest -q backend/tests
+npm --prefix frontend test
+npm --prefix frontend run test:live
 ```
 
-For the browser checks, install Google Chrome. Start Vite with `npm run dev -- --host 127.0.0.1 --port 4197 --strictPort` in one terminal, then run `npm run test:ui` in another from the frontend directory. Set `FRONTEND_URL` to use a different local URL. Set `CAPTURE_SCREENSHOTS=1` to refresh the desktop and mobile previews.
+The live check requires Google Chrome. It builds the frontend, starts FastAPI on a free loopback port with a temporary SQLite file, drives the admin and customer screens, restarts the server and checks cancellation. It removes the test database when it finishes. Set `PYTHON` if the server should use a different interpreter.
+
+The separate fixture-based browser suite covers responsive layout and additional admin controls. Start Vite on port 4197 with `npm --prefix frontend run dev -- --host 127.0.0.1 --port 4197 --strictPort`, then run `npm --prefix frontend run test:ui`. Set `CAPTURE_SCREENSHOTS=1` when running that suite to refresh the preview images.
 
 ## My AI Usage
 
-The contributor selected FastAPI, limited AI co-authorship to the frontend, and chose image-led event cards when asked to select a dashboard direction.
+The contributor chose FastAPI and image-led event cards. They initially scoped AI assistance to the frontend, then requested the backend implementation, a persistent database, full booking tests and publication to their GitHub repository.
 
-Codex wrote the React frontend, its API adapter, visual styling, fixtures, tests and frontend documentation. Codex used ImageGen to generate the three event photographs from a custom art brief. The exact image-generation prompt is preserved in [the artwork brief](docs/artwork-prompt.md). The frontend commits credit Codex.
+Codex implemented the frontend, API and tests and wrote the setup instructions. It used ImageGen to create the event photographs from the [artwork brief](docs/artwork-prompt.md). AI-assisted implementation commits credit Codex.
 
-The design choice gave the prototype a concrete direction. Using fixtures let Codex exercise registration, booking and admin screens before the backend existed. Those checks verify what the browser displays and sends. They leave database persistence, concurrent bookings, token verification and authorization for live integration testing.
+The early fixture tests let the screens take shape before the service existed. The later live browser test verified the same workflow with database writes and a server restart. Separate concurrent API tests checked competing bookings and duplicate cancellations, which a single browser journey would miss.
 
 ## Chat history
 
