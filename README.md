@@ -85,6 +85,4 @@ The early fixture tests let the screens take shape before the service existed. T
 
 In the [selected prompts](prompts/selected-prompts.md), Codex wrote the second and seventh entries to verify the finished application. The other five are the contributor’s original messages.
 
-Codex also wrote [custom review prompts](prompts/custom-prompts.md) after implementation for checking seat inventory, mobile event cards and historical ticket prices.
-
 The artwork brief is a project artifact. The complete original assessment chat export or share link still belongs in [prompts/](prompts/) before submission. Add any subsequent assessment sessions there as well.
