@@ -83,7 +83,7 @@ The early fixture tests let the screens take shape before the service existed. T
 
 ## Chat history
 
-The [selected prompts](prompts/selected-prompts.md) include the contributor’s original messages about sign-in and event management, along with two Codex prompts used for verification.
+In the [selected prompts](prompts/selected-prompts.md), Codex wrote the second and seventh entries to verify the finished application. The other five are the contributor’s original messages.
 
 Codex also wrote [custom review prompts](prompts/custom-prompts.md) after implementation for checking seat inventory, mobile event cards and historical ticket prices.
 
