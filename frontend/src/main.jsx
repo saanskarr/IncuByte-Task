@@ -18,7 +18,7 @@ function savedSession() {
 
 function App() {
   const [session, setSession] = useState(savedSession)
-  const [page, setPage] = useState('programme')
+  const [page, setPage] = useState('events')
   const [filters, setFilters] = useState({})
   const [action, open] = useState(null)
   const [notice, setNotice] = useState('')
@@ -41,7 +41,7 @@ function App() {
     sessionStorage.removeItem('house-list-session')
     setSession(null)
     setResult(null)
-    setPage('programme')
+    setPage('events')
     setFilters({})
     open(null)
     setNotice(message)
@@ -86,25 +86,28 @@ function App() {
   const rows = token ? active?.rows : previewEvents.filter(event => previewMatches(event, filters))
   return <>
     <header><div className="shell bar">
-      <a className="brand" href="#programme" onClick={() => navigate('programme')}><span className="mark" aria-hidden="true">i</span>incubyte</a>
-      <nav aria-label="Main navigation"><button aria-current={!bookings ? 'page' : undefined} onClick={() => navigate('programme')}>Programme</button>
+      <a className="brand" href="#events" onClick={() => navigate('events')}><span className="mark" aria-hidden="true" />incubyte</a>
+      <nav aria-label="Main navigation"><button aria-current={!bookings ? 'page' : undefined} onClick={() => navigate('events')}>Events</button>
         {session && <button aria-current={bookings ? 'page' : undefined} onClick={() => navigate('bookings')}>My bookings</button>}
-        <button className="outline" onClick={() => session ? logout('Signed out.') : open({ type: 'login' })}>{session ? 'Sign out' : 'Sign in'}</button>
+        <button className="account" onClick={() => session ? logout('Signed out.') : open({ type: 'login' })}>{session ? 'Sign out' : 'Sign in'}</button>
       </nav>
     </div></header>
-    <main className="shell">
-      <section className="mast"><h1>{bookings ? 'My bookings' : 'The programme'}</h1>
-        <div className="mast-bottom"><p>{bookings ? 'Your tickets and reservations.' : session ? 'Find your next live event.' : 'Preview the listings. Sign in for live events and tickets.'}</p>
-        {admin && !bookings && <button className="primary" onClick={() => open({ type: 'create' })}>Add event</button>}</div>
-      </section>
+    <main className="shell" id="events">
+      {!bookings && !past ? <section className="discover">
+        <h1>Discover events</h1>
+        {!session && <p>Explore sample events. Sign in for live availability.</p>}
+        <SearchForm key={token || 'preview'} onSearch={setFilters} />
+      </section> : <h1 className="page-heading">{bookings ? 'My bookings' : 'Past events'}</h1>}
       {notice && <p role="status" className="notice">{notice}</p>}
-      {!bookings && !past && <SearchForm key={token || 'preview'} onSearch={setFilters} />}
       <section aria-label={bookings ? 'Booking list' : 'Event list'} aria-busy={Boolean(token && !active)}>
-        <div className="list-head"><h2>{bookings ? 'Reservations' : past ? 'Past events' : session ? 'Upcoming events' : 'Sample events'}</h2>
-          {admin && !bookings && <button className="link" onClick={() => navigate(past ? 'programme' : 'past')}>
-            {past ? 'Show upcoming events' : 'Show past events'}
-          </button>}
-          {rows && <span>{rows.length} {bookings ? (rows.length === 1 ? 'booking' : 'bookings') : (rows.length === 1 ? 'event' : 'events')}</span>}
+        <div className="list-head">
+          <div className="list-title"><h2>{bookings ? 'Reservations' : past ? 'Event archive' : session ? 'Upcoming events' : 'Sample events'}</h2>
+            {rows && <span aria-label={rows.length + (bookings ? ' bookings' : ' events')}>{rows.length}</span>}
+          </div>
+          {admin && !bookings && <div className="manage">
+            <button className="link" onClick={() => navigate(past ? 'events' : 'past')}>{past ? 'Show upcoming events' : 'Show past events'}</button>
+            <button className="primary" onClick={() => open({ type: 'create' })}><span aria-hidden="true">＋ </span>Add event</button>
+          </div>}
         </div>
         {token && !active && <p role="status">Loading…</p>}
         {active?.error && <div role="alert" className="empty">{active.error} <button className="link" onClick={() => reload(n => n + 1)}>Try again</button></div>}
@@ -118,7 +121,7 @@ function App() {
     {action && <ActionDialog key={action.type} action={action} now={now} api={api} onClose={() => open(null)} change={open} onLogin={login}
       onSuccess={(message, saved) => {
         if (action.type === 'create' || (past && action.type === 'edit' && Date.parse(saved?.starts_at) > Date.now())) {
-          navigate('programme')
+          navigate('events')
         }
         open(null)
         setNotice(message)

@@ -112,7 +112,7 @@ export function ActionDialog({ action, onClose, change, api, onLogin, onSuccess,
 
   return <Dialog title={titles[type]} onClose={onClose} busy={busy}>
     <form onSubmit={submit}>
-      {action.registered && <p role="status">Account created. Sign in to see the live programme.</p>}
+      {action.registered && <p role="status">Account created. Sign in to see live events.</p>}
       {auth && <div className="fields">
         <label>Email<input type="email" name="email" autoComplete="email" defaultValue={action.email} required /></label>
         <label>Password<input type="password" name="password" minLength={type === 'register' ? 8 : 1} maxLength={256} autoComplete={type === 'register' ? 'new-password' : 'current-password'} required /></label>
@@ -124,7 +124,7 @@ export function ActionDialog({ action, onClose, change, api, onLogin, onSuccess,
       </>}
       {(type === 'edit' || type === 'create') && <EventFields event={event} />}
       {type === 'seats' && <label>Seats to add<input type="number" name="seats" min="1" step="1" required /></label>}
-      {type === 'delete' && <p>This will remove this event from the programme.</p>}
+      {type === 'delete' && <p>This will remove this event from the event listings.</p>}
       {type === 'cancel' && <p>Release {booking.tickets} {booking.tickets === 1 ? 'ticket' : 'tickets'} for {booking.event.name}?</p>}
       {error && <p role="alert" className="error">{error}</p>}
       <div className="dialog-actions"><button className="primary" disabled={busy || Boolean(invalid)}>{busy ? 'Working…' : actions[type] || titles[type]}</button>

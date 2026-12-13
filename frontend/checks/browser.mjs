@@ -46,9 +46,9 @@ async function authenticate() {
   await dialog.getByRole('button', { name: 'Sign in', exact: true }).click()
   await button('Book tickets').waitFor()
 }
-async function capture(name) {
+async function capture(name, fullPage = true) {
   if (process.env.CAPTURE_SCREENSHOTS) {
-    await page.screenshot({ path: new URL('../../docs/' + name + '.png', import.meta.url).pathname, fullPage: true })
+    await page.screenshot({ path: new URL('../../docs/' + name + '.png', import.meta.url).pathname, fullPage })
   }
 }
 try {
@@ -60,7 +60,15 @@ try {
   await capture('programme')
   await page.setViewportSize({ width: 390, height: 844 })
   assert.ok(await page.evaluate(() => document.documentElement.scrollWidth <= window.innerWidth))
-  await capture('mobile')
+  await capture('mobile', false)
+  await button('Filters').click()
+  await page.getByLabel('Venue', { exact: true }).fill('Mumbai')
+  await button('Apply filters').click()
+  assert.equal(await page.getByRole('article').count(), 1)
+  await button('Filters (1)').click()
+  await button('Clear search').click()
+  await button('Filters').click()
+  assert.equal(await page.getByRole('article').count(), 3)
   await page.getByRole('searchbox').fill('Jazz')
   await button('Search').click()
   assert.equal(await page.getByRole('article').count(), 1)

@@ -126,7 +126,7 @@ try {
   await dialog.getByRole('button', { name: 'Cancel booking' }).click()
   await reservation.getByText('cancelled', { exact: true }).waitFor()
   assert.equal(await button('Cancel booking').count(), 0)
-  await button('Programme').click()
+  await button('Events').click()
   await page.getByText('2 seats left', { exact: true }).waitFor()
   assert.deepEqual(errors, [])
   console.log('Live booking passed. Two seats sold for ₹251, survived a server restart, and returned to inventory after cancellation.')
